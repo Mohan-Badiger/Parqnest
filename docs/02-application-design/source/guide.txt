@@ -1,0 +1,138 @@
+System architecture|One booking authority|The mobile app and staff console share one API. PostgreSQL decides who owns a bay at a given time. A separate worker handles retries and slow provider calls.
+@architecture
+#Deployment boundaries
++Public edge|Serve the Next.js staff console separately from mobile traffic. Place both behind TLS, request limits and a reverse proxy. Route signed provider events to an isolated webhook handler.
++Private compute|Run stateless Express instances and an outbox worker from one TypeScript codebase. Give them separate identities, connection pools and outbound permissions.
++Private state|Use one PostgreSQL primary with PostGIS for writes and current availability. Store proof in private object storage. Redis can cache approximate search results and throttles only.
+#Why start here
+A single transaction can reserve capacity, attach the accepted price and enqueue an event. Splitting those writes across services would introduce recovery work at pilot scale. Extract search only when measured read pressure warrants it.
+~
+Module design|Who owns each change|Each module exposes commands and read models. Foreign keys protect identities across modules. A command can call another module inside one database transaction.
++Identity|Own OTP verification, sessions, consent, vehicles and grants. Resolve the active user and site scope on every command. Publish SessionRevoked on recovery.
++Inventory|Own site revisions, evidence decisions, tariff versions, bays and opening windows. Submit a proposed closure to Booking so it competes with reservations.
++Discovery|Use ST_DWithin on the coarse geography, then filter by hours, category, dimensions, price and amenities. Rank by walk distance. Return approximate public locations only.
++Booking|Lock the site and bay, validate policy, create allocations and freeze the quote. Own cancellations, expiry, extensions and version changes. Publish BookingConfirmed once.
++Payments|Create provider orders from accepted quotes. Deduplicate callbacks, reconcile captures, process reversals and publish verified payment facts to Booking.
++Gate|Validate scoped passes against confirmed bookings. Record the actual stay and pass consumption together. Surface occupied bays even after scheduled expiry.
++Finance|Journal each movement, hold disputed amounts, reconcile statements and approve host transfers with a second operator. Publish payout status only after provider evidence.
++Care and trust|Assign cases, protect evidence, moderate completed-stay reviews and record staff decisions. Route urgent access problems to the on-duty site operator.
++Delivery and data|Consume committed events to send masked notifications, retry failures and count coarse outcomes. Marketing consent is independent of service messages.
+#Failure containment
+The worker claims due events with a lease and SKIP LOCKED, commits the claim and calls the provider outside the transaction. Retry transient failures with bounded backoff and jitter. Park exhausted jobs for review. Replay with the original key and correlate every attempt.
+~
+Booking design|From a hold to a parked car|Example PN-482 covers bay B12 from 10 AM to noon IST. Store the instants as 04:30–06:30 UTC. Only the start belongs to the interval, so another stay may begin at noon.
+@sequence
+#Resolve races under lock
++Search to hold|Take a shared site lock, then lock candidate bays in ID order. Recheck site approval, vehicle fit, calendar and overstay. Expire stale holds using the database clock. Insert a held allocation and quote together. An exclusion conflict returns 409 with alternatives.
++Payment to pass|Lock the same bay, booking and payment in order. Recheck event identity, signature, amount, INR, quote, state and expiry. Commit capture, balanced journal, confirmed allocation and pass event together. A client redirect never confirms a trip.
++Expiry to refund|If time ran out, release the hold and put any verified capture in compensation. Enqueue a uniquely keyed refund, retain the external reference and show tracking. Never reopen a bay already assigned to someone else.
++Pass to stay|Atomically consume an unexpired pass at its assigned gate and insert one open stay. If occupancy persists after noon, stop new admissions, flag the overstay and assist the next driver.
+~
+Lifecycle rules|When a trip changes|Keep reservation state, provider status and physical occupancy separate. A refund can still be pending after the driver’s reservation has ended.
++Extension request|Lock the bay and reserve only the interval starting at the current committed end. One pending extension per booking. A new quote prices the delta. Reject overlap without altering the base.
++Extension result|On verified capture, commit the adjacent segment and refresh the displayed end. Expiry releases the delta only. Determine the pass window from committed segments and the accepted policy.
++Driver cancellation|Preview the versioned refund and cutoff. On explicit confirmation lock the trip again, revoke the pass, release future capacity and enqueue a refund. A version mismatch requires another preview.
++Site closure|Use the same exclusion constraint as reservations. Block conflicting routine closures. For a safety suspension remove the site from search immediately and create a case for every affected booking.
++Reassignment|Lock both bays in sorted order. Get driver agreement, release the old allocation and create the replacement booking in one transaction. Link both references in the case and preserve the original payment audit history.
++Arrival and no-show|Check confirmed state and the configured grace window on the server. At the cutoff lock against entry, exclude active cases and stays, revoke outstanding passes and apply the signed policy. Trial grace is 15 minutes.
++Exit and overstay|Confirm exit through staff or an approved fallback. Close the actual stay once. Keep the original scheduled end for evidence. Never add an undisclosed charge. Route unresolved occupancy to support.
++Review and dispute|Permit one review by the booking driver after completion. Moderate before publication. Freeze disputed proceeds, restrict evidence and retain a decision record.
+#Offline behavior
+Cache a masked itinerary and last refresh time. On reconnect, fetch authoritative status before allowing another write. A staff-assisted exception needs its own authorization, reason, vehicle check and audit event. Deny entry when these cannot be verified.
+~
+Relational design|Where the data lives|The review schema defines 33 tables in the pn namespace. The map groups related entities and shows primary dependencies. The full foreign key diagram and field definitions accompany this guide.
+@data
+#The allocation rule
+A single GiST exclusion constraint covers each physical bay and all held or committed ranges, including maintenance closures. Bounds are finite and half-open. A partial index accelerates expiry. Only explicit state transitions remove stale holds from the constraint.
+#Enforcement boundary
+The database checks ownership links, one open stay per bay, one base allocation per booking, refund ceilings, journal balance and distinct payout approvers. The command layer must still enforce transition order, role scope, expiry, quote integrity, contiguous extensions and payout eligibility.
+#Query and migration plan
+Index live geography, driver history, active allocations and ready events. Inspect plans with pilot fixtures. Deploy additive schema changes first, backfill in batches, validate counts, switch readers and retire old columns in a later release.
+~
+Payment design|Follow ₹84 through the ledger|Illustrative checkout for two hours at ₹40 plus a ₹4 driver fee. Commission is modeled at 15% of parking. Tax treatment, provider fees, settlement timing and cancellation policy require approval.
++1   Quote|Freeze 8,000 paise of parking and 400 paise of service fee. Store the accepted terms, rate revision, tax inputs and expiration. Currency is INR throughout the pilot.
++2   Capture|Debit provider clearing ₹84 and credit unearned bookings ₹84. Insert one journal per economic event. A provider retry returns the prior result.
++3   Completion|Debit unearned bookings ₹84. Credit host payable ₹68, commission ₹12 and driver fee ₹4. Each journal sums to zero in integer paise.
++4   Payout|An independent checker reviews eligibility and beneficiary. After confirmed transfer debit host payable ₹68 and credit provider clearing ₹68. Reconcile remaining platform amounts against statements.
++5   Reversal|Before completion reverse the eligible unearned amount into refund payable. On confirmed refund debit refund payable and credit clearing. After settlement use a linked adjustment and a recovery case.
+#Handle ambiguous outcomes
++Unknown capture|Poll the original order and reconcile the statement. Keep the pay action disabled. A verified late or second capture is a separate compensation liability.
++Partial refund|Lock the payment. Reserve every requested, pending, unknown and successful refund against capture. Release a failed amount only on terminal evidence. Retry with the original provider reference where supported.
++Daily close|Compare orders, captures, refunds, transfers and statement rows by stable reference and amount. Quarantine missing or mismatched rows. Hold affected net proceeds until a reviewer records resolution.
+The example is a proposed operational subledger. Finance must approve account classification, tax, provider settlement and rounding before accepting real money.
+~
+Service contracts|Requests and recovery|All routes use /v1. The API derives account and site permissions from the authenticated principal. Send UTC timestamps with offsets, integer paise and opaque IDs. Display local times in IST.
++Start a hold|POST /holds with siteId, vehicleId, start, end and rateRevision. Return 201 with bookingId, quoteId, expiry, version, fee breakdown and terms. Return 409 for a stale rate or unavailable bay.
++Pay once|POST /bookings/{id}/orders with quoteId and acceptedTermsVersion. The server validates the booking and returns a provider order or 202 while linking it. Poll GET /bookings/{id} after a disconnect.
++Receive evidence|POST /hooks/payments verifies the raw signed body before parsing. Store a unique provider event and pending work atomically. Acknowledge durable receipt, then match order, amount, currency and final status.
++Enter or leave|POST /gate/entries consumes the pass with booking, site and vehicle evidence. Return stayId once. POST /stays/{id}/exit closes the actual stay. A stale or consumed credential cannot create a second entry.
++Adjust a trip|POST /bookings/{id}/extensions requests a delta. GET /bookings/{id}/cancellation returns the refund preview. POST /bookings/{id}/cancel requires the accepted preview version and reason.
++Operate a site|POST /sites/{id}/decisions requires a verifier and revision. POST /bays/{id}/closures competes with holds. POST /payouts/{id}/approve requires a different finance user with fresh MFA.
+#Retry semantics
+Require Idempotency-Key on authenticated commands. Scope to actor and route, claim it in the write transaction and retain a digest of normalized input. Return the same reference on replay. Reject changed input with 409. Use If-Match on mutable revisions and return 412 on stale data.
+Return a stable code, user-safe message, traceId and retry hint. Use 401 for expired sessions, 403 or masked 404 for denied access, 422 for invalid fields and 429 with Retry-After for throttles. Reject unknown writable fields. Never send provider secrets to the client.
+~
+Driver experience|Find a space and arrive|The driver can search manually, compare a walk and a price, review the full charge and present a pass after verification. Tap a screen below to inspect its editable Figma frame.
+@D1 D3 D5
+#Try the journey
++Happy path|Start at Find parking. Choose View parking, reserve two hours and pay. Check status, show the sample PIN, check entry and confirm exit. The receipt invites a verified review.
++Recovery paths|Select another map price to simulate a lost bay. Open cancellation from the pass for a refund preview. During a stay, try an extension when another booking starts at noon.
++Prototype limits|The map is schematic. Search, credentials, times, ratings and payment results use fixed fixtures. A real client must request current provider, gate and capacity state.
+~
+Host experience|Operate a parking site|The host view uses the same brand and vehicle details as the driver flow. Staff can see which bays are open and why a reserved bay cannot be closed.
+@H1 H2
+#Try the journey
++Shift handover|Open the calendar, select B9 or B10 and save a closure. Return to Arrivals, match the masked plate and verify the PIN. The earnings screen follows the completed booking.
++Bring on a site|Add Palm Court, review the four proposed bays and submit evidence. The site remains unavailable while a separate verifier checks authority and site readiness.
++Implementation|Keep the operator role site-scoped. Operators should only see assigned arrivals, active stays and permitted calendar actions. Hide payout details, authority documents and grant management.
+~
+Operations experience|Review exceptions in context|The desktop console takes staff from a queue to a record and a scoped action. Select a queue row in Figma to review a site, investigate access or check a transfer.
+@O1
+#Decision boundaries
++Verification|Check authority, clearance and conflicts before approval. An approved site still needs a valid calendar, eligibility checks and an enabled host before publication.
++Support|A blocked-bay case requires staff confirmation before offering a replacement. The original booking remains unchanged during investigation.
++Finance|The release preview stops at the second factor. Different roles are visible in the prototype for review. Live sessions must enforce each grant separately.
+~
+Interaction design|Accessible states and handoff|Use the supplied signature on white. Figma uses DM Sans in place of the unavailable Segoe UI. The established pine and lime colors carry through mobile and desktop.
+@palette
++Layout|Start at 390 × 844 mobile and 1220 × 816 desktop. Use a 4 px spacing base, 22 px mobile margins and 56 px primary buttons. Reflow at 320 px, stack totals and move the console rail into a menu.
++Accessibility|Use dark text on lime. Pair every status color with a label. Provide at least 48 dp mobile hit regions, visible keyboard focus and logical TalkBack order. At 200% text, wrap labels and scroll body content above the action area.
++Location|Ask for foreground access at the moment of use. On denial present area search. The text list must support the same filters and actions as the map. No background tracking.
++Asynchronous state|Announce hold expiry once, announce final payment status and preserve inputs through interruption. Use a loading placeholder during refresh. Distinguish empty inventory, connectivity loss and stale cached results.
++Privacy|Mask plates in lists. Keep precise entrances, gate passes and proof out of previews, push notifications and analytics. Clear sensitive views on role switch, expiry or sign-out.
++Research tasks|Observe ten drivers finding a compatible space manually, completing a booking and recovering from a pending payment. Target at least eight independent completions. Test gate speed with operators and dual approval with finance users.
+#Coverage limits
+Inspect the flow index for all linked frames. Secondary settings, evidence editing, provider-hosted checkout, successful extensions, recovery and deletion are specified for implementation. The mockups demonstrate selected journeys with scripted outcomes.
+~
+Security architecture|Who can see and act|Deny by default. Check the current grant, resource owner, assigned site or case, state and permitted fields for every request. A role switch changes the interface only after the server resolves scope.
++Visitor and driver|Public users see approximate location, rate and availability. Drivers manage their own vehicles, bookings and reviews. Reveal the precise entrance only for an eligible trip and the pass only within its admission window.
++Host and operator|Hosts manage owned sites and masked earnings. Operators see assigned gates only. Deny changes to another site, payout beneficiaries or authority decisions. Revoke access when an assignment ends.
++Verifier|Require staff MFA and a review assignment. Reject self-review and conflicts. Allow time-limited access to cleared proof for the current revision. Log reads, decisions, rejection reasons and resubmission history.
++Support|Require assigned cases and a purpose. Use masked contact relay. Staff can propose compensation but cannot release funds. Restrict damage evidence to the assigned team.
++Finance|Separate maker and checker accounts. Require recent MFA for release and beneficiary edits. Revoke pending approval on changed amount or destination. Hold disputed lines until reconciled.
++Administrator|Manage scoped grants and suspensions with reasons. Require independent approval for privilege escalation. Time-limit super-admin access, notify security and review every emergency action. Auditors have read-only redacted access.
+#Session design
+Use single-use OTP challenges with a five-minute ceiling and at most five incorrect attempts. Throttle by phone, device and IP. Invalidate older codes on resend. Store verifiers only. Use generic responses to limit enumeration.
+Keep mobile refresh credentials in OS secure storage. Rotate on use and revoke the family on reuse. Staff sessions use Secure, HttpOnly, SameSite cookies with CSRF protection and origin checks. Enforce MFA, 15 minutes idle and eight hours absolute. Revoke sessions on recovery, role removal or suspension.
+~
+Threat review|Protect people and payments|Every sensitive transition should leave enough evidence for a reviewer without exposing the original secret. The following tests are release requirements.
++Account or ID misuse|Use independent test users and a suspended session. Attempt a cross-account booking read and a cross-site gate action. Expect denial, no data change and a reason-coded event.
++Fake payment|Validate the signature over original bytes using the provider SDK. Reject unverifiable requests before acting. Reconcile reordered events against provider state. A duplicate capture must produce one economic effect.
++Pass replay|Use a high-entropy opaque QR or a short, throttled PIN backed by a keyed verifier. Bind to one booking, vehicle, gate and validity interval. After a simultaneous scan exactly one consumer may open the stay.
++Unsafe upload|Allowlist type, size and count. Verify content independently of extension. Quarantine, scan and remove metadata before release. Store under random object keys outside public paths. Require scoped, short-lived download URLs.
++Location exposure|Separate coarse search points from encrypted entrance instructions. Strip query coordinates and phone numbers from logs. Suppress small analytics cohorts. Confirm anonymous payloads contain no private fields.
++Operator abuse|Require reason, correlation ID, actor, timestamp and safe before-and-after values. Export audit events to independent immutable storage. Alert on bulk exports, emergency access or payout changes.
++Service compromise|TLS 1.2 or stronger externally. Encrypt databases, objects and backups. Separate managed keys by environment, rotate through a secrets manager and restrict workload identities. Scan dependencies, lock builds and prohibit real data in development.
+#Retention and response
+Assign retention owners to identity, trip, evidence, finance and audit data. A deletion request revokes access and schedules erasure or pseudonymisation. Record legal holds separately, review their release and replay deletions after restore. D-019 must set actual periods.
+~
+Operations|Recovery and launch checks|Treat all numerical targets as proposed acceptance criteria. The embedded database checks establish local constraint behavior. Production capacity, accessibility and security still require independent testing.
++Load profile|Use 10,000 synthetic bays, 200 active users and 20 requests/s. Mix 70% search, 20% account or history and 10% booking. Warm up for five minutes and measure for 30 minutes.
++Performance|Target p95 of 800 ms for search, 400 ms for other reads and three seconds from verified capture receipt to confirmation. Keep errors below 1%. Repeat at twice the rate for 15 minutes.
++Integrity|Run 10,000 randomized interval operations against a separate oracle. Race hold, close, extend and expire across independent connections. Require zero overlapping allocations and zero unexplained journal differences.
++Availability|Measure monthly 99.5% core service availability and 99.5% crash-free Android sessions. Monitor saturation, oldest outbox event, payment lag, unresolved mismatches and denied gate entries by site.
++Incident|Page the duty lead within five minutes of three consecutive critical probe failures. For a severe data event escalate around the clock, triage within 30 minutes, contain access, preserve evidence and involve counsel.
++Restore|Encrypt daily backups and archive changes continuously. Target at most 15 minutes of data loss and a four-hour restore. Restore into isolation, pause workers, reconcile provider state, replay erasures and test admission before resuming writes.
++Rollout|Separate development, staging and production accounts. Deploy the API before dependent clients. Gate payment, entry and payout independently. On rollback stop affected writes, keep event intake durable and prefer forward data repair.
+#Pilot decision
+After four measured weeks and at least 100 confirmations, review 70% search coverage, 95% attempted arrival success, zero overlaps and a positive contribution cohort. Pause if money, property rights or privacy remain unresolved.

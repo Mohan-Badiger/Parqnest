@@ -1,0 +1,102 @@
+﻿Requirement,Test reference,Phase,Design area,Guide pages,Related example frames by area,Target behavior from SRS
+FR-AUTH-001,TC-001,MVP,Identity,"4, 13–15",L1 L2 A1,two submissions yield one identity
+FR-AUTH-002,TC-002,MVP,Identity,"4, 13–15",L1 L2 A1,replay of a used code yields zero sessions
+FR-AUTH-003,TC-003,MVP,Identity,"4, 13–15",L1 L2 A1,an unverified address receives no private receipt
+FR-AUTH-004,TC-004,MVP,Identity,"4, 13–15",L1 L2 A1,the next protected request is denied
+FR-AUTH-005,TC-005,MVP,Identity,"4, 13–15",L1 L2 A1,the old session fails after successful recovery
+FR-AUTH-006,TC-006,MVP,Identity,"4, 13–15",L1 L2 A1,a contact change leaves unrelated fields intact
+FR-AUTH-007,TC-007,MVP,Identity,"4, 13–15",L1 L2 A1,a withdrawn purpose stops future optional sends
+FR-AUTH-008,TC-008,MVP,Identity,"4, 13–15",L1 L2 A1,case output lists erased classes and remaining hold basis
+FR-AUTH-009,TC-009,MVP,Identity,"4, 13–15",L1 L2 A1,switching to driver hides all host-only records
+FR-AUTH-010,TC-010,MVP,Identity,"4, 13–15",L1 L2 A1,a suspended account cannot create a new hold
+FR-VEH-001,TC-011,MVP,Vehicles,"4, 10",A1 V1,two valid different plates produce two vehicles
+FR-VEH-002,TC-012,MVP,Vehicles,"4, 10",A1 V1,changing height changes future clearance matches
+FR-VEH-003,TC-013,MVP,Vehicles,"4, 10",A1 V1,changing default twice leaves one default
+FR-VEH-004,TC-014,MVP,Vehicles,"4, 10",A1 V1,removed vehicle disappears from new checkout
+FR-SEARCH-001,TC-015,MVP,Discovery,"4, 10, 13",D1 S1 E1,denial still permits a valid area result
+FR-SEARCH-002,TC-016,MVP,Discovery,"4, 10, 13",D1 S1 E1,two identically named landmarks remain distinguishable
+FR-SEARCH-003,TC-017,MVP,Discovery,"4, 10, 13",D1 S1 E1,map and list fixtures contain identical eligible IDs
+FR-SEARCH-004,TC-018,MVP,Discovery,"4, 10, 13",D1 S1 E1,a fixture outside the chosen radius is excluded
+FR-SEARCH-005,TC-019,MVP,Discovery,"4, 10, 13",D1 S1 E1,a one-minute overlap removes the unit
+FR-SEARCH-006,TC-020,MVP,Discovery,"4, 10, 13",D1 S1 E1,all returned quotes meet ceiling and required facilities
+FR-SEARCH-007,TC-021,MVP,Discovery,"4, 10, 13",D1 S1 E1,repeated identical inputs preserve tied order
+FR-SEARCH-008,TC-022,MVP,Discovery,"4, 10, 13",D1 S1 E1,one removal affects only that user's list
+FR-SEARCH-009,TC-023,MVP,Discovery,"4, 10, 13",D1 S1 E1,cleared searches do not reappear on another session
+FR-LIST-001,TC-024,MVP,Inventory,"4–6, 11–12",H5 H6 H9 O2,incomplete host has zero published listings
+FR-LIST-002,TC-025,MVP,Inventory,"4–6, 11–12",H5 H6 H9 O2,expired authority blocks all new holds
+FR-LIST-003,TC-026,MVP,Inventory,"4–6, 11–12",H5 H6 H9 O2,a draft is absent from all public search results
+FR-LIST-004,TC-027,MVP,Inventory,"4–6, 11–12",H5 H6 H9 O2,public images expose no original geotags
+FR-LIST-005,TC-028,MVP,Inventory,"4–6, 11–12",H5 H6 H9 O2,declaring three distinct bays yields capacity three
+FR-LIST-006,TC-029,MVP,Inventory,"4–6, 11–12",H5 H6 H9 O2,public preview omits exact residential entrance and gate code
+FR-LIST-007,TC-030,MVP,Inventory,"4–6, 11–12",H5 H6 H9 O2,a holiday closure yields zero saleable hours that day
+FR-LIST-008,TC-031,MVP,Inventory,"4–6, 11–12",H5 H6 H9 O2,existing accepted quote keeps prior version
+FR-LIST-009,TC-032,MVP,Inventory,"4–6, 11–12",H5 H6 H9 O2,approval records a different reviewer and evidence version
+FR-LIST-010,TC-033,MVP,Inventory,"4–6, 11–12",H5 H6 H9 O2,a corrected version requires a fresh approval
+FR-LIST-011,TC-034,MVP,Inventory,"4–6, 11–12",H5 H6 H9 O2,affected bookings each have a resolution task
+FR-LIST-012,TC-035,MVP,Inventory,"4–6, 11–12",H5 H6 H9 O2,suspended site is hidden even from old search links
+FR-BOOK-001,TC-036,MVP,Booking,"5–6, 9–10",D3 D5 C3 X1,adjacent nonoverlapping intervals can both succeed
+FR-BOOK-002,TC-037,MVP,Booking,"5–6, 9–10",D3 D5 C3 X1,100 concurrent attempts at one unit produce one active hold
+FR-BOOK-003,TC-038,MVP,Booking,"5–6, 9–10",D3 D5 C3 X1,displayed line items sum exactly to payment amount
+FR-BOOK-004,TC-039,MVP,Booking,"5–6, 9–10",D3 D5 C3 X1,replayed confirmation returns the same booking ID
+FR-BOOK-005,TC-040,MVP,Booking,"5–6, 9–10",D3 D5 C3 X1,another driver's booking ID returns no detail
+FR-BOOK-006,TC-041,MVP,Booking,"5–6, 9–10",D3 D5 C3 X1,a failed time change leaves the old interval intact
+FR-BOOK-007,TC-042,MVP,Booking,"5–6, 9–10",D3 D5 C3 X1,an overlapping next booking blocks extension
+FR-BOOK-008,TC-043,MVP,Booking,"5–6, 9–10",D3 D5 C3 X1,duplicate cancellation creates at most one refund intent
+FR-BOOK-009,TC-044,MVP,Booking,"5–6, 9–10",D3 D5 C3 X1,an expired hold can never confirm a new booking
+FR-BOOK-010,TC-045,MVP,Booking,"5–6, 9–10",D3 D5 C3 X1,a cancelled stay generates zero new arrival reminders
+FR-PAY-001,TC-046,MVP,Payments,"5, 8–10",D3 D4 C2 O4,"ParqNest receives no raw PAN, CVV or UPI PIN"
+FR-PAY-002,TC-047,MVP,Payments,"5, 8–10",D3 D4 C2 O4,double tap creates one logical collection intent
+FR-PAY-003,TC-048,MVP,Payments,"5, 8–10",D3 D4 C2 O4,invalid callback changes zero booking states
+FR-PAY-004,TC-049,MVP,Payments,"5, 8–10",D3 D4 C2 O4,three deliveries yield one journal capture
+FR-PAY-005,TC-050,MVP,Payments,"5, 8–10",D3 D4 C2 O4,a browser success screen alone grants no entry
+FR-PAY-006,TC-051,MVP,Payments,"5, 8–10",D3 D4 C2 O4,each statement line is matched or assigned an exception owner
+FR-PAY-007,TC-052,MVP,Payments,"5, 8–10",D3 D4 C2 O4,two partial refunds cannot exceed gross captured amount
+FR-PAY-008,TC-053,MVP,Payments,"5, 8–10",D3 D4 C2 O4,refund completes only on provider-confirmed outcome
+FR-PAY-009,TC-054,MVP,Payments,"5, 8–10",D3 D4 C2 O4,sum of eligible receipt lines matches the journal
+FR-CHECK-001,TC-055,MVP,Gate,"5–6, 10–11",D5 D6 H3 H8,one successful redemption opens one active session
+FR-CHECK-002,TC-056,MVP,Gate,"5–6, 10–11",D5 D6 H3 H8,manual and scan attempts together produce one session
+FR-CHECK-003,TC-057,MVP,Gate,"5–6, 10–11",D5 D6 H3 H8,late review does not admit a different driver automatically
+FR-CHECK-004,TC-058,MVP,Gate,"5–6, 10–11",D5 D6 H3 H8,two checkout taps produce one end time
+FR-CHECK-005,TC-059,MVP,Gate,"5–6, 10–11",D5 D6 H3 H8,no overlapping active sessions are opened for one bay
+FR-CHECK-006,TC-060,MVP,Gate,"5–6, 10–11",D5 D6 H3 H8,a redeemed credential cannot be classified as unused no-show
+FR-CHECK-007,TC-061,MVP,Gate,"5–6, 10–11",D5 D6 H3 H8,original and replacement cases remain cross-referenced
+FR-HOST-001,TC-062,MVP,Host,"8, 11, 14",H1 H2 H4,hosts see only their own verification state
+FR-HOST-002,TC-063,MVP,Host,"8, 11, 14",H1 H2 H4,a two-site operator sees no third site
+FR-HOST-003,TC-064,MVP,Host,"8, 11, 14",H1 H2 H4,every host cancellation creates a driver-facing outcome
+FR-HOST-004,TC-065,MVP,Host,"8, 11, 14",H1 H2 H4,search excludes the blocked intervals immediately on recheck
+FR-HOST-005,TC-066,MVP,Host,"8, 11, 14",H1 H2 H4,old paid bookings retain their commission and base
+FR-HOST-006,TC-067,MVP,Host,"8, 11, 14",H1 H2 H4,line items reconcile to statement net in paise
+FR-HOST-007,TC-068,MVP,Host,"8, 11, 14",H1 H2 H4,released amount equals eligible ledger total
+FR-HOST-008,TC-069,MVP,Host,"8, 11, 14",H1 H2 H4,a submitted payout is never presented as paid without evidence
+FR-HOST-009,TC-070,MVP,Host,"8, 11, 14",H1 H2 H4,fixture totals agree with the reporting dictionary
+FR-HOST-010,TC-071,MVP,Host,"8, 11, 14",H1 H2 H4,each delivered message carries the correct booking ID
+FR-REV-001,TC-072,MVP,Trust,"6, 10",D7 R1,one booking contributes at most one published score
+FR-REV-002,TC-073,MVP,Trust,"6, 10",D7 R1,reply does not change the numeric rating
+FR-REV-003,TC-074,MVP,Trust,"6, 10",D7 R1,reported text remains available only as policy allows
+FR-REV-004,TC-075,MVP,Trust,"6, 10",D7 R1,a hidden review is excluded from public mean and count
+FR-NOT-001,TC-076,MVP,Delivery,"4, 13, 15",T1 D4,duplicate event produces one notice per recipient and channel
+FR-NOT-002,TC-077,MVP,Delivery,"4, 13, 15",T1 D4,a failed refund sends zero success notices
+FR-NOT-003,TC-078,MVP,Delivery,"4, 13, 15",T1 D4,completed checkout removes the queued end reminder
+FR-NOT-004,TC-079,MVP,Delivery,"4, 13, 15",T1 D4,other hosts receive zero settlement notices
+FR-NOT-005,TC-080,MVP,Delivery,"4, 13, 15",T1 D4,a disabled marketing channel receives zero promotional events
+FR-NOT-006,TC-081,MVP,Delivery,"4, 13, 15",T1 D4,failed delivery never reverses a paid booking
+FR-SUP-001,TC-082,MVP,Care,"6, 12, 14",E2 T1 O3,submission produces one trackable ticket
+FR-SUP-002,TC-083,MVP,Care,"6, 12, 14",E2 T1 O3,case log separates urgent guidance from liability review
+FR-SUP-003,TC-084,MVP,Care,"6, 12, 14",E2 T1 O3,other customers cannot retrieve the evidence
+FR-SUP-004,TC-085,MVP,Care,"6, 12, 14",E2 T1 O3,every escalated case has an accountable queue
+FR-SUP-005,TC-086,MVP,Care,"6, 12, 14",E2 T1 O3,case history shows both original and reopened outcomes
+FR-SUP-006,TC-087,MVP,Care,"6, 12, 14",E2 T1 O3,a case handler cannot alone disburse the held sum
+FR-ADMIN-001,TC-088,MVP,Operations,"12, 14–15",O1 O2 O5,all privileged access fixtures require a current grant
+FR-ADMIN-002,TC-089,MVP,Operations,"12, 14–15",O1 O2 O5,suspension generates one reasoned audit event
+FR-ADMIN-003,TC-090,MVP,Operations,"12, 14–15",O1 O2 O5,sampled approval resolves to its exact evidence version
+FR-ADMIN-004,TC-091,MVP,Operations,"12, 14–15",O1 O2 O5,disallowed action produces no ledger mutation
+FR-ADMIN-005,TC-092,MVP,Operations,"12, 14–15",O1 O2 O5,all overdue test lines enter the queue
+FR-ADMIN-006,TC-093,MVP,Operations,"12, 14–15",O1 O2 O5,closing a flag records reviewer and release outcome
+FR-ADMIN-007,TC-094,MVP,Operations,"12, 14–15",O1 O2 O5,earlier booked quote is unchanged after release
+FR-ADMIN-008,TC-095,MVP,Operations,"12, 14–15",O1 O2 O5,disabled area creates zero new holds
+FR-ADMIN-009,TC-096,MVP,Operations,"12, 14–15",O1 O2 O5,sample export excludes all fields outside the grant
+FR-MET-001,TC-097,MVP,Measurement,"12, 16",O1,fixture results match independently counted distinct IDs
+FR-MET-002,TC-098,MVP,Measurement,"12, 16",O1,daily capacity minutes cannot exceed sum of offered unit windows after exclusions
+FR-MET-003,TC-099,MVP,Measurement,"12, 16",O1,journal totals balance to the daily report
+FR-MET-004,TC-100,MVP,Measurement,"12, 16",O1,a first stay on cutoff day is excluded from mature cohort
+FR-MET-005,TC-101,MVP,Measurement,"12, 16",O1,no map point identifies a private home or individual trip

@@ -1,0 +1,100 @@
+{
+  "folders": [
+    {
+      "name": "ParqNest",
+      "path": "."
+    }
+  ],
+  "settings": {
+    "editor.tabSize": 2,
+    "editor.insertSpaces": true,
+    "files.exclude": {
+      "**/node_modules": true,
+      "**/.next": true,
+      "**/.expo": true,
+      "**/.tools": true
+    },
+    "search.exclude": {
+      "**/dist/**": true,
+      "**/node_modules/**": true,
+      "**/archive/**": true
+    },
+    "typescript.tsdk": "node_modules/typescript/lib",
+    "git.openRepositoryInParentFolders": "never"
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "ParqNest • api",
+        "type": "npm",
+        "script": "api",
+        "problemMatcher": [],
+        "presentation": {
+          "panel": "dedicated",
+          "reveal": "always"
+        }
+      },
+      {
+        "label": "ParqNest • admin",
+        "type": "npm",
+        "script": "admin",
+        "problemMatcher": [],
+        "presentation": {
+          "panel": "dedicated",
+          "reveal": "always"
+        }
+      },
+      {
+        "label": "ParqNest • mobile",
+        "type": "npm",
+        "script": "mobile",
+        "problemMatcher": [],
+        "presentation": {
+          "panel": "dedicated",
+          "reveal": "always"
+        }
+      },
+      {
+        "label": "ParqNest • worker",
+        "type": "npm",
+        "script": "worker",
+        "problemMatcher": [],
+        "presentation": {
+          "panel": "dedicated",
+          "reveal": "always"
+        }
+      },
+      {
+        "label": "ParqNest • check",
+        "type": "npm",
+        "script": "check",
+        "problemMatcher": [],
+        "presentation": {
+          "panel": "dedicated",
+          "reveal": "always"
+        }
+      },
+      {
+        "label": "ParqNest • db:up",
+        "type": "npm",
+        "script": "db:up",
+        "problemMatcher": [],
+        "presentation": {
+          "panel": "dedicated",
+          "reveal": "always"
+        }
+      },
+      {
+        "label": "ParqNest • db:down",
+        "type": "npm",
+        "script": "db:down",
+        "problemMatcher": [],
+        "presentation": {
+          "panel": "dedicated",
+          "reveal": "always"
+        }
+      }
+    ]
+  }
+}

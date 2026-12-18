@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "ParqNest",
+    "slug": "parqnest",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "plugins": [
+      "expo-font"
+    ],
+    "android": {
+      "package": "com.parqnest.mobile"
+    }
+  }
+}

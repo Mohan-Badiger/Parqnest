@@ -1,0 +1,15 @@
+{
+  "name": "ParqNest • Driver screens",
+  "id": "1587621004369127836",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": [
+    "figma"
+  ],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": [
+      "none"
+    ]
+  }
+}

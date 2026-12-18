@@ -1,0 +1,900 @@
+{
+  "cnt": 162,
+  "errs": [],
+  "records": [
+    {
+      "id": "5:379",
+      "name": "D1  /  Find parking",
+      "out": [
+        [
+          "My account",
+          "A1"
+        ],
+        [
+          "Choose destination",
+          "S1"
+        ],
+        [
+          "Today   10 AM – 12 PM",
+          "S1"
+        ],
+        [
+          "Car  ·  Covered",
+          "S1"
+        ],
+        [
+          "₹55",
+          "E1"
+        ],
+        [
+          "₹45",
+          "E1"
+        ],
+        [
+          "Selected price",
+          "D2"
+        ],
+        [
+          "View parking",
+          "D2"
+        ],
+        [
+          "See all 3 spaces",
+          "S1"
+        ]
+      ]
+    },
+    {
+      "id": "5:478",
+      "name": "D2  /  Space details",
+      "out": [
+        [
+          "Back",
+          "D1"
+        ],
+        [
+          "Fits your hatchback",
+          "A1"
+        ],
+        [
+          "Today, 10 AM – 12 PM",
+          "S1"
+        ],
+        [
+          "Reserve for 2 hours",
+          "D3"
+        ]
+      ]
+    },
+    {
+      "id": "5:571",
+      "name": "D3  /  Review and pay",
+      "out": [
+        [
+          "Back",
+          "D2"
+        ],
+        [
+          "Silver Swift   •• 4821",
+          "A1"
+        ],
+        [
+          "View cancellation terms",
+          "C1"
+        ],
+        [
+          "Pay ₹84",
+          "D4"
+        ]
+      ]
+    },
+    {
+      "id": "5:606",
+      "name": "D4  /  Payment pending",
+      "out": [
+        [
+          "Back",
+          "A1"
+        ],
+        [
+          "Get payment help",
+          "E2"
+        ],
+        [
+          "Check status",
+          "D5"
+        ]
+      ]
+    },
+    {
+      "id": "5:629",
+      "name": "D5  /  Entry pass",
+      "out": [
+        [
+          "Back",
+          "A1"
+        ],
+        [
+          "East gate",
+          "N1"
+        ],
+        [
+          "Bay blocked? Get help",
+          "E2"
+        ],
+        [
+          "Cancel booking",
+          "C3"
+        ],
+        [
+          "Check entry status",
+          "D6"
+        ]
+      ]
+    },
+    {
+      "id": "5:660",
+      "name": "D6  /  Parked",
+      "out": [
+        [
+          "Back",
+          "A1"
+        ],
+        [
+          "Extend parking",
+          "X1"
+        ],
+        [
+          "Report an issue",
+          "E2"
+        ],
+        [
+          "Confirm I’ve left",
+          "D7"
+        ]
+      ]
+    },
+    {
+      "id": "5:691",
+      "name": "D7  /  Receipt",
+      "out": [
+        [
+          "Back",
+          "A1"
+        ],
+        [
+          "star",
+          "R1"
+        ],
+        [
+          "star",
+          "R1"
+        ],
+        [
+          "star",
+          "R1"
+        ],
+        [
+          "star",
+          "R1"
+        ],
+        [
+          "star",
+          "R1"
+        ],
+        [
+          "Report a problem",
+          "E2"
+        ],
+        [
+          "Find more parking",
+          "D1"
+        ]
+      ]
+    },
+    {
+      "id": "7:44",
+      "name": "S1  /  Nearby spaces",
+      "out": [
+        [
+          "Back",
+          "D1"
+        ],
+        [
+          "Marathahalli Bridge",
+          "D1"
+        ],
+        [
+          "Today, 10 AM – 12 PM",
+          "D1"
+        ],
+        [
+          "Bridge Square   /   ₹40 hr",
+          "D2"
+        ],
+        [
+          "Lake View   /   ₹45 hr",
+          "E1"
+        ],
+        [
+          "Market Lane   /   ₹55 hr",
+          "E1"
+        ],
+        [
+          "Show map",
+          "D1"
+        ]
+      ]
+    },
+    {
+      "id": "7:92",
+      "name": "E1  /  That bay just went",
+      "out": [
+        [
+          "Back",
+          "S1"
+        ],
+        [
+          "Change search",
+          "S1"
+        ],
+        [
+          "See Bridge Square",
+          "D2"
+        ]
+      ]
+    },
+    {
+      "id": "7:111",
+      "name": "A1  /  Hi, Mohan",
+      "out": [
+        [
+          "Back",
+          "D1"
+        ],
+        [
+          "My trips",
+          "D4"
+        ],
+        [
+          "Silver Swift   •• 4821",
+          "V1"
+        ],
+        [
+          "Host dashboard",
+          "H1"
+        ],
+        [
+          "Support",
+          "E2"
+        ],
+        [
+          "Sign out",
+          "L1"
+        ],
+        [
+          "Find parking",
+          "D1"
+        ]
+      ]
+    },
+    {
+      "id": "7:153",
+      "name": "E2  /  Get help",
+      "out": [
+        [
+          "Back",
+          "A1"
+        ],
+        [
+          "My bay is blocked",
+          "T1"
+        ],
+        [
+          "Payment or refund",
+          "T1"
+        ],
+        [
+          "Damage or safety issue",
+          "T1"
+        ],
+        [
+          "View my case",
+          "T1"
+        ]
+      ]
+    },
+    {
+      "id": "7:187",
+      "name": "C1  /  Cancellation",
+      "out": [
+        [
+          "Back",
+          "D3"
+        ],
+        [
+          "Return to checkout",
+          "D3"
+        ]
+      ]
+    },
+    {
+      "id": "7:206",
+      "name": "N1  /  Find the east gate",
+      "out": [
+        [
+          "Back",
+          "D5"
+        ],
+        [
+          "I can’t get in",
+          "E2"
+        ],
+        [
+          "Show entry pass",
+          "D5"
+        ]
+      ]
+    },
+    {
+      "id": "7:235",
+      "name": "X1  /  Extend parking",
+      "out": [
+        [
+          "Back",
+          "D6"
+        ],
+        [
+          "Look for another bay",
+          "S1"
+        ],
+        [
+          "Back to my session",
+          "D6"
+        ]
+      ]
+    },
+    {
+      "id": "7:254",
+      "name": "R1  /  Thanks, Mohan",
+      "out": [
+        [
+          "Back",
+          "D7"
+        ],
+        [
+          "View receipt",
+          "D7"
+        ]
+      ]
+    },
+    {
+      "id": "7:270",
+      "name": "T1  /  Case opened",
+      "out": [
+        [
+          "Back",
+          "E2"
+        ],
+        [
+          "My account",
+          "A1"
+        ]
+      ]
+    },
+    {
+      "id": "7:287",
+      "name": "V1  /  My vehicles",
+      "out": [
+        [
+          "Back",
+          "A1"
+        ],
+        [
+          "Silver Swift   •• 4821",
+          "D3"
+        ],
+        [
+          "White City   •• 1253",
+          "S1"
+        ],
+        [
+          "Use default vehicle",
+          "D3"
+        ]
+      ]
+    },
+    {
+      "id": "7:313",
+      "name": "L1  /  Welcome back",
+      "out": [
+        [
+          "Back",
+          "D1"
+        ],
+        [
+          "Browse as a guest",
+          "D1"
+        ],
+        [
+          "Send code",
+          "L2"
+        ]
+      ]
+    },
+    {
+      "id": "7:333",
+      "name": "L2  /  Enter your code",
+      "out": [
+        [
+          "Back",
+          "L1"
+        ],
+        [
+          "Change number",
+          "L1"
+        ],
+        [
+          "Verify & continue",
+          "A1"
+        ]
+      ]
+    },
+    {
+      "id": "8:98",
+      "name": "H1  /  Overview",
+      "out": [
+        [
+          "Back",
+          "A1"
+        ],
+        [
+          "Bay calendar",
+          "H2"
+        ],
+        [
+          "Arrivals   /   2 due",
+          "H3"
+        ],
+        [
+          "Earnings",
+          "H4"
+        ],
+        [
+          "Switch to driver",
+          "D1"
+        ],
+        [
+          "Add a parking site",
+          "H5"
+        ]
+      ]
+    },
+    {
+      "id": "8:148",
+      "name": "H2  /  Calendar",
+      "out": [
+        [
+          "Back",
+          "H1"
+        ],
+        [
+          "B9",
+          "H7"
+        ],
+        [
+          "B10",
+          "H11"
+        ],
+        [
+          "Block bay B9",
+          "H7"
+        ]
+      ]
+    },
+    {
+      "id": "8:197",
+      "name": "H3  /  Gate check",
+      "out": [
+        [
+          "Back",
+          "H1"
+        ],
+        [
+          "Report mismatch",
+          "E2"
+        ],
+        [
+          "Verify & admit to B12",
+          "H8"
+        ]
+      ]
+    },
+    {
+      "id": "8:221",
+      "name": "H4  /  Earnings",
+      "out": [
+        [
+          "Back",
+          "H1"
+        ],
+        [
+          "Question this amount",
+          "E2"
+        ],
+        [
+          "Back to overview",
+          "H1"
+        ]
+      ]
+    },
+    {
+      "id": "8:246",
+      "name": "H5  /  New site",
+      "out": [
+        [
+          "Back",
+          "H1"
+        ],
+        [
+          "Continue to verification",
+          "H6"
+        ]
+      ]
+    },
+    {
+      "id": "8:274",
+      "name": "H6  /  Verification",
+      "out": [
+        [
+          "Back",
+          "H5"
+        ],
+        [
+          "Submit for review",
+          "H9"
+        ]
+      ]
+    },
+    {
+      "id": "8:297",
+      "name": "H7  /  Block time",
+      "out": [
+        [
+          "Back",
+          "H2"
+        ],
+        [
+          "Save closure",
+          "H10"
+        ]
+      ]
+    },
+    {
+      "id": "8:314",
+      "name": "H8  /  Gate log",
+      "out": [
+        [
+          "Back",
+          "H1"
+        ],
+        [
+          "Back to overview",
+          "H1"
+        ]
+      ]
+    },
+    {
+      "id": "8:329",
+      "name": "H9  /  Site review",
+      "out": [
+        [
+          "Back",
+          "H1"
+        ],
+        [
+          "Back to overview",
+          "H1"
+        ]
+      ]
+    },
+    {
+      "id": "8:344",
+      "name": "H10  /  Closure saved",
+      "out": [
+        [
+          "Back",
+          "H1"
+        ],
+        [
+          "Back to overview",
+          "H1"
+        ]
+      ]
+    },
+    {
+      "id": "9:130",
+      "name": "O1  /  Operations overview",
+      "out": [
+        [
+          "Site reviews",
+          "O2"
+        ],
+        [
+          "Support cases",
+          "O3"
+        ],
+        [
+          "Finance",
+          "O4"
+        ],
+        [
+          "Audit trail",
+          "O5"
+        ],
+        [
+          "Site review",
+          "O2"
+        ],
+        [
+          "Blocked bay",
+          "O3"
+        ],
+        [
+          "Settlement",
+          "O4"
+        ],
+        [
+          "Access history",
+          "O5"
+        ]
+      ]
+    },
+    {
+      "id": "9:210",
+      "name": "O2  /  Site reviews",
+      "out": [
+        [
+          "Overview",
+          "O1"
+        ],
+        [
+          "Support cases",
+          "O3"
+        ],
+        [
+          "Finance",
+          "O4"
+        ],
+        [
+          "Audit trail",
+          "O5"
+        ],
+        [
+          "Approve site",
+          "O6"
+        ]
+      ]
+    },
+    {
+      "id": "9:265",
+      "name": "O3  /  Support cases",
+      "out": [
+        [
+          "Overview",
+          "O1"
+        ],
+        [
+          "Site reviews",
+          "O2"
+        ],
+        [
+          "Finance",
+          "O4"
+        ],
+        [
+          "Audit trail",
+          "O5"
+        ],
+        [
+          "Request site check",
+          "O7"
+        ]
+      ]
+    },
+    {
+      "id": "9:320",
+      "name": "O4  /  Settlement review",
+      "out": [
+        [
+          "Overview",
+          "O1"
+        ],
+        [
+          "Site reviews",
+          "O2"
+        ],
+        [
+          "Support cases",
+          "O3"
+        ],
+        [
+          "Audit trail",
+          "O5"
+        ],
+        [
+          "Review release",
+          "O8"
+        ]
+      ]
+    },
+    {
+      "id": "9:375",
+      "name": "O5  /  Audit trail",
+      "out": [
+        [
+          "Overview",
+          "O1"
+        ],
+        [
+          "Site reviews",
+          "O2"
+        ],
+        [
+          "Support cases",
+          "O3"
+        ],
+        [
+          "Finance",
+          "O4"
+        ],
+        [
+          "Return to overview",
+          "O1"
+        ]
+      ]
+    },
+    {
+      "id": "9:430",
+      "name": "O6  /  Site decision",
+      "out": [
+        [
+          "Overview",
+          "O1"
+        ],
+        [
+          "Support cases",
+          "O3"
+        ],
+        [
+          "Finance",
+          "O4"
+        ],
+        [
+          "Audit trail",
+          "O5"
+        ],
+        [
+          "Back to overview",
+          "O1"
+        ]
+      ]
+    },
+    {
+      "id": "9:479",
+      "name": "O7  /  Site check requested",
+      "out": [
+        [
+          "Overview",
+          "O1"
+        ],
+        [
+          "Site reviews",
+          "O2"
+        ],
+        [
+          "Finance",
+          "O4"
+        ],
+        [
+          "Audit trail",
+          "O5"
+        ],
+        [
+          "Return to case",
+          "O3"
+        ]
+      ]
+    },
+    {
+      "id": "9:528",
+      "name": "O8  /  Confirm release",
+      "out": [
+        [
+          "Overview",
+          "O1"
+        ],
+        [
+          "Site reviews",
+          "O2"
+        ],
+        [
+          "Support cases",
+          "O3"
+        ],
+        [
+          "Audit trail",
+          "O5"
+        ],
+        [
+          "Back to review",
+          "O4"
+        ]
+      ]
+    },
+    {
+      "id": "10:181",
+      "name": "C2  /  Refund tracking",
+      "out": [
+        [
+          "Back",
+          "A1"
+        ],
+        [
+          "Get help",
+          "E2"
+        ],
+        [
+          "Find another space",
+          "D1"
+        ]
+      ]
+    },
+    {
+      "id": "10:198",
+      "name": "C3  /  Cancel confirmed booking",
+      "out": [
+        [
+          "Back",
+          "D5"
+        ],
+        [
+          "Keep my booking",
+          "D5"
+        ],
+        [
+          "Cancel & request ₹84",
+          "C2"
+        ]
+      ]
+    },
+    {
+      "id": "10:217",
+      "name": "H11  /  Block bay B10",
+      "out": [
+        [
+          "Back",
+          "H2"
+        ],
+        [
+          "Save closure",
+          "H12"
+        ]
+      ]
+    },
+    {
+      "id": "10:233",
+      "name": "H12  /  B10 closure",
+      "out": [
+        [
+          "Back",
+          "H1"
+        ],
+        [
+          "Back to overview",
+          "H1"
+        ]
+      ]
+    }
+  ]
+}

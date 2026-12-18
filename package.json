@@ -1,0 +1,37 @@
+{
+  "name": "parqnest",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=26.0.0 <27"
+  },
+  "packageManager": "npm@11.14.1",
+  "workspaces": [
+    "apps/*",
+    "packages/shared"
+  ],
+  "scripts": {
+    "mobile": "npm start -w @parqnest/mobile",
+    "admin": "npm run dev -w @parqnest/admin",
+    "api": "npm run dev -w @parqnest/api",
+    "worker": "npm run dev -w @parqnest/worker",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "biome check apps packages/shared scripts",
+    "format": "biome check --write apps packages/shared scripts",
+    "test": "tsx --test apps/api/test/*.test.ts packages/shared/test/*.test.ts",
+    "db:check": "node scripts/check-database.mjs",
+    "db:up": "docker compose -f infrastructure/compose.yaml up -d --wait",
+    "db:down": "docker compose -f infrastructure/compose.yaml down",
+    "build:admin": "npm run build -w @parqnest/admin",
+    "build:mobile": "npm run export -w @parqnest/mobile",
+    "check": "npm run lint && npm run typecheck && npm test && npm run db:check"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@electric-sql/pglite": "0.6.3",
+    "@electric-sql/pglite-postgis": "0.3.3",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0.3"
+  }
+}
