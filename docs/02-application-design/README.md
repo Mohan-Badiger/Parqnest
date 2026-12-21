@@ -14,6 +14,10 @@ Start with the [17-page design guide](ParqNest_Application_Design.pdf) and [edit
 | Coverage | [Functional requirement crosswalk](requirements.csv) with SRS test references grouped by design area |
 | Verification | [Local database results and remaining gates](architecture.md#verification-status) |
 
+## Driver update
+
+[Gate verification, account and parking risks](Product-risks.md) · [Latest prototype](ui-ux/driver-prototype/ParqNest.html)
+
 ## Reproduce the checks
 
 Use an empty disposable PostgreSQL database with PostGIS and btree_gist available. Apply database/schema.sql using a migration role. Then run database/checks.sql with stop-on-error enabled. The fixture transaction rolls back. These are reference scripts for design validation. They require deployment roles, integration tests and reviewed migrations before use in a service.

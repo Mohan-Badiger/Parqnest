@@ -1,0 +1,20 @@
+name: parqnest-dev
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_USER: parqnest
+      POSTGRES_DB: parqnest_dev
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a local POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ../docs/02-application-design/database/schema.sql:/docker-entrypoint-initdb.d/20-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U parqnest -d parqnest_dev"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+volumes:
+  pgdata: {}

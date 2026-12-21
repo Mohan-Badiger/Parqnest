@@ -1,0 +1,52 @@
+body {
+  font-family: "DM Sans Variable", sans-serif;
+  color: #0d2219;
+  background: #f2f5f1;
+  margin: 0;
+}
+main {
+  max-width: 940px;
+  margin: auto;
+  padding: 6vw;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 0 40px;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+span,
+section p {
+  font-size: 12px;
+  letter-spacing: 1.4px;
+  font-weight: 600;
+}
+section,
+article {
+  padding: clamp(22px, 5vw, 58px);
+  border-radius: 25px;
+}
+section {
+  background: #0d2219;
+  color: white;
+}
+section p {
+  color: #b2eb09;
+}
+h1 {
+  font-size: clamp(36px, 6vw, 68px);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.045em;
+  margin: 20px 0;
+}
+article {
+  background: white;
+  margin-top: 20px;
+}
+article p {
+  margin-bottom: 0;
+}

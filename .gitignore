@@ -41,3 +41,4 @@ local-data/
 /docs/01-planning-and-requirements/
 /design/brand/source/
 /docs/02-application-design/ui-ux/font-comparison/
+apps/admin/next-env.d.ts

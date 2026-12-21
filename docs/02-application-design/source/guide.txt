@@ -75,7 +75,7 @@ Return a stable code, user-safe message, traceId and retry hint. Use 401 for exp
 Driver experience|Find a space and arrive|The driver can search manually, compare a walk and a price, review the full charge and present a pass after verification. Tap a screen below to inspect its editable Figma frame.
 @D1 D3 D5
 #Try the journey
-+Happy path|Start at Find parking. Choose View parking, reserve two hours and pay. Check status, show the sample PIN, check entry and confirm exit. The receipt invites a verified review.
++Happy path|Choose a space and duration. Review the price and simulate payment. Show the four-digit PIN to staff, verify entry and confirm exit. Rate the completed stay.
 +Recovery paths|Select another map price to simulate a lost bay. Open cancellation from the pass for a refund preview. During a stay, try an extension when another booking starts at noon.
 +Prototype limits|The map is schematic. Search, credentials, times, ratings and payment results use fixed fixtures. A real client must request current provider, gate and capacity state.
 ~
@@ -112,13 +112,13 @@ Security architecture|Who can see and act|Deny by default. Check the current gra
 +Finance|Separate maker and checker accounts. Require recent MFA for release and beneficiary edits. Revoke pending approval on changed amount or destination. Hold disputed lines until reconciled.
 +Administrator|Manage scoped grants and suspensions with reasons. Require independent approval for privilege escalation. Time-limit super-admin access, notify security and review every emergency action. Auditors have read-only redacted access.
 #Session design
-Use single-use OTP challenges with a five-minute ceiling and at most five incorrect attempts. Throttle by phone, device and IP. Invalidate older codes on resend. Store verifiers only. Use generic responses to limit enumeration.
+Use single-use six-digit SMS codes with a five-minute ceiling and at most five incorrect attempts. Throttle by phone, device and IP. Invalidate older codes on resend. Store verifiers only. Use generic responses to limit enumeration.
 Keep mobile refresh credentials in OS secure storage. Rotate on use and revoke the family on reuse. Staff sessions use Secure, HttpOnly, SameSite cookies with CSRF protection and origin checks. Enforce MFA, 15 minutes idle and eight hours absolute. Revoke sessions on recovery, role removal or suspension.
 ~
 Threat review|Protect people and payments|Every sensitive transition should leave enough evidence for a reviewer without exposing the original secret. The following tests are release requirements.
 +Account or ID misuse|Use independent test users and a suspended session. Attempt a cross-account booking read and a cross-site gate action. Expect denial, no data change and a reason-coded event.
 +Fake payment|Validate the signature over original bytes using the provider SDK. Reject unverifiable requests before acting. Reconcile reordered events against provider state. A duplicate capture must produce one economic effect.
-+Pass replay|Use a high-entropy opaque QR or a short, throttled PIN backed by a keyed verifier. Bind to one booking, vehicle, gate and validity interval. After a simultaneous scan exactly one consumer may open the stay.
++Pass replay|Bind a four-digit PIN to one booking, vehicle, gate and time window. Require staff access, a keyed verifier and atomic use. Pause after three misses. Simultaneous scans must open only one stay.
 +Unsafe upload|Allowlist type, size and count. Verify content independently of extension. Quarantine, scan and remove metadata before release. Store under random object keys outside public paths. Require scoped, short-lived download URLs.
 +Location exposure|Separate coarse search points from encrypted entrance instructions. Strip query coordinates and phone numbers from logs. Suppress small analytics cohorts. Confirm anonymous payloads contain no private fields.
 +Operator abuse|Require reason, correlation ID, actor, timestamp and safe before-and-after values. Export audit events to independent immutable storage. Alert on bulk exports, emergency access or payout changes.

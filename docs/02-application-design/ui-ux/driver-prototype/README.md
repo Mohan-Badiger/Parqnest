@@ -1,8 +1,8 @@
 # ParqNest driver screens
 
-[Start the interactive preview](ParqNest.html) · 48 screens · DM Sans
+[Start the interactive preview](ParqNest.html) · 49 screens · DM Sans
 
-Choose a duration before paying. The example uses half-hour increments from 30 minutes through 24 hours, with a ₹4 service fee. Sign out from Profile → Personal details. The HTML file opens offline and stores example edits in memory until reload. Enter sample information only. The optional host link opens the existing Figma dashboard. No authentication, SMS, support request, payment or deletion takes place.
+Use 824106 for demo SMS verification. Use 8421 for simulated staff check-in. Both are fixtures. Choose a duration before paying. The example uses half-hour increments from 30 minutes through 24 hours, with a ₹4 service fee. Sign out from Profile → Personal details. The HTML file opens offline and stores example edits in memory until reload. Enter sample information only. The optional host link opens the existing Figma dashboard. No authentication, SMS, support request, payment or deletion takes place.
 
 ## Editable Figma import
 
@@ -54,7 +54,8 @@ The importer adds new editable frames below existing content. It leaves the prev
 | [Parking duration](screens/duration.png) | Space details, Checkout |
 | [Checkout](screens/checkout.png) | Space details, Parking duration, My vehicles, Payment pending |
 | [Payment pending](screens/pending.png) | Upcoming trips, Entry pass, Support |
-| [Entry pass](screens/pass.png) | Upcoming trips, Directions, Support, Active stay, Cancellation |
+| [Entry pass](screens/pass.png) | Upcoming trips, Directions, Support, Staff check-in, Cancellation |
+| [Staff check-in](screens/gate.png) | Entry pass, Active stay, Support |
 | [Directions](screens/directions.png) | Entry pass |
 | [Cancellation](screens/cancel.png) | Entry pass, Refund status |
 | [Active stay](screens/active.png) | Upcoming trips, Extension unavailable, Support, Receipt |

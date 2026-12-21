@@ -5,6 +5,12 @@ Easy Parking. Everywhere.
 Marathahalli pilot · Bengaluru, India  
 Project planning and requirements · Version 1.0 · Draft for review
 
+## Development
+
+[Antigravity workspace](ParqNest.code-workspace) · [Setup and commands](DEVELOPMENT.md) · [Driver prototype](docs/02-application-design/ui-ux/driver-prototype/ParqNest.html) · [Risk review](docs/02-application-design/Product-risks.md)
+
+Planning and original brief links below are local-only. The private repository contains the development workspace and current application design.
+
 ## Start here
 
 | Task | Open |

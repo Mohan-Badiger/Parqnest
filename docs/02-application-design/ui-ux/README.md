@@ -1,7 +1,9 @@
 # ParqNest · Figma handoff
 ## Driver update
-[Interactive driver prototype](driver-prototype/ParqNest.html) · [48-screen index and Figma import](driver-prototype/README.md) · [Home, parking duration and checkout](driver-prototype/Driver-preview.png)
-This local update is separate from the original 41-screen Figma file below.
+[Interactive driver prototype](driver-prototype/ParqNest.html) · [49-screen index and Figma import](driver-prototype/README.md) · [Entry preview](driver-prototype/Entry-preview.png) · [Risk review](../Product-risks.md)
+
+The latest prototype uses six SMS boxes and a four-digit staff entry PIN. The older online mockups below still show the previous gate PIN format. For the current behavior use the local preview.
+
 
 [Editable Figma file](https://www.figma.com/design/M8WnFuOaV1iMU6HyQAZkJC) · 41 screens · 162 click destinations
 Open a frame and use Present to explore its actions. All examples use scripted data. The map is illustrative. The time, 15% rate, example PIN, people and balances are fixtures.
