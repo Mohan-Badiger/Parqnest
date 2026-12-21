@@ -21,7 +21,7 @@ export type Trip = {
   end: string;
   total: number;
   fee: number;
-  status: "confirmed" | "cancelled" | "parked" | "completed";
+  status: "confirmed" | "cancelled" | "parked" | "completed" | "no_show";
   pin?: string;
   ready: boolean;
   blocked: boolean;
@@ -74,16 +74,18 @@ export function client(base: string, session?: Session) {
     try {
       const r = await fetch(base + "/v1/pilot" + path, {
         signal: ctrl.signal,
+        redirect: "error",
         method,
         headers: {
           "Content-Type": "application/json",
+          ...(base ? { "X-ParqNest-Channel": "expo" } : {}),
           ...(session ? { Authorization: "Bearer " + session.token } : {}),
         },
         body: body ? JSON.stringify(body) : undefined,
       });
       if (r.status === 204) return undefined as T;
       const response = await r.json().catch(() => null);
-      if (!r.ok)
+      if (!r.ok || !response)
         throw Error(
           response?.error ?? "The local service is unavailable. Check your trips before retrying.",
         );

@@ -13,13 +13,15 @@ const candidates = Object.entries(networkInterfaces()).flatMap(([name, list]) =>
     )
     .map((n) => ({ name, ip: n.address })),
 );
-const host =
-  process.env.PARQNEST_LAN_IP ??
-  (
-    candidates.find((n) => /wi-?fi|wlan/i.test(n.name)) ??
-    candidates.find((n) => !/virtual|wsl|vethernet/i.test(n.name))
-  )?.ip;
-if (!host || !candidates.some((n) => n.ip === host)) {
+const wifi = process.argv.includes("--wifi");
+const host = !wifi
+  ? "127.0.0.1"
+  : (process.env.PARQNEST_LAN_IP ??
+    (
+      candidates.find((n) => /wi-?fi|wlan/i.test(n.name)) ??
+      candidates.find((n) => !/virtual|wsl|vethernet/i.test(n.name))
+    )?.ip);
+if (wifi && (!host || !candidates.some((n) => n.ip === host))) {
   console.error("Connect this computer to your private Wi-Fi first.");
   process.exit(1);
 }
@@ -36,15 +38,28 @@ async function start() {
   const api = startApi ? run("api", ["--import", "tsx", "src/server.ts"], { PORT: "4000" }) : null;
   const metro = run(
     "mobile",
-    ["../../node_modules/expo/bin/cli", "start", "--go", "--offline", "--port", String(port)],
+    [
+      "../../node_modules/expo/bin/cli",
+      "start",
+      "--go",
+      wifi ? "--lan" : "--localhost",
+      "--port",
+      String(port),
+    ],
     {
       PARQNEST_EXPO_GO: "1",
-      REACT_NATIVE_PACKAGER_HOSTNAME: host,
+      REACT_NATIVE_PACKAGER_HOSTNAME: wifi ? host : "",
+      EXPO_OFFLINE: "1",
       EXPO_PUBLIC_API_URL: url,
       EXPO_NO_TELEMETRY: "1",
     },
   );
-  console.log(`Expo Go on trusted Wi-Fi   exp://${host}:${port}`);
+  if (wifi)
+    console.warn(
+      "Private Wi-Fi test only. Metro and demo data use unencrypted HTTP. Stop after use.",
+    );
+  else console.log("For Android over USB run adb reverse tcp:8081 tcp:8081");
+  console.log(`Expo Go   exp://${host}:${port}`);
   let stopping = false;
   function stop(code = 0) {
     if (stopping) return;

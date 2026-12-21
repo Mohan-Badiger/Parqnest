@@ -2,7 +2,7 @@ import { DMSans_400Regular } from "@expo-google-fonts/dm-sans/400Regular";
 import { DMSans_600SemiBold } from "@expo-google-fonts/dm-sans/600SemiBold";
 import { useFonts } from "expo-font";
 import { StatusBar } from "expo-status-bar";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Alert,
   Image,
@@ -123,9 +123,45 @@ export default function App() {
   const [error, setError] = useState("");
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const running = useRef(false);
+  const revision = useRef(0);
   const api = client(base, session);
   const active = trips.find((t) => t.id === chosen);
   const spaces = search?.spaces.filter((p) => !covered || p.covered) ?? [];
+  useEffect(() => {
+    if (!session || tab !== "My trips") return;
+    let stale = false;
+    let polling = false;
+    const tick = setInterval(async () => {
+      if (running.current || polling) return;
+      const version = revision.current;
+      polling = true;
+      try {
+        const rows = await client(base, session).trips();
+        if (!stale && !running.current && revision.current === version) {
+          setTrips(rows);
+          setError((prev) => (prev.startsWith("Cannot reach the API") ? "" : prev));
+        }
+      } catch (err) {
+        if (!stale && !running.current && revision.current === version) {
+          setTrips([]);
+          if (friendlyError(err).includes("Session expired")) {
+            setSession(undefined);
+            setChosen("");
+            setTab("Find parking");
+            setPlace(undefined);
+            setSearch(undefined);
+            setEdit(false);
+          }
+          setError(friendlyError(err));
+        }
+      }
+      polling = false;
+    }, 5000);
+    return () => {
+      stale = true;
+      clearInterval(tick);
+    };
+  }, [session, tab]);
   function top() {
     Keyboard.dismiss();
     requestAnimationFrame(() => scroll.current?.scrollTo({ y: 0, animated: false }));
@@ -150,6 +186,7 @@ export default function App() {
   }
   async function run(task: () => Promise<void>) {
     if (running.current) return;
+    revision.current++;
     running.current = true;
     setBusy(true);
     setError("");
@@ -235,12 +272,23 @@ export default function App() {
                 <Text style={s.heading}>Enter your code</Text>
                 <View style={s.row}>
                   {names.map((n, i) => (
-                    <Button key={n} label={n} onPress={() => setIndex(i)} selected={index === i} />
+                    <Button
+                      key={n}
+                      label={n}
+                      onPress={() => {
+                        setIndex(i);
+                        setCode("");
+                      }}
+                      selected={index === i}
+                    />
                   ))}
                 </View>
                 <Text style={s.copy}>Choose a demo driver and enter the six-digit code.</Text>
                 <Code value={code} change={setCode} />
-                <Button label="Fill demo code    824106" onPress={() => setCode("824106")} />
+                <Text style={s.copy}>
+                  Run npm.cmd run code -- {index ? "priya" : "mohan"} in the project terminal. Valid
+                  once for five minutes.
+                </Text>
                 <Button
                   label="Continue   →"
                   primary
@@ -294,7 +342,11 @@ export default function App() {
                 <View style={s.card}>
                   <Text style={s.kicker}>
                     BAY {active.bay} /{" "}
-                    {active.status === "cancelled" ? "REFUNDED" : active.status.toUpperCase()}
+                    {active.status === "no_show"
+                      ? "EXPIRED"
+                      : active.status === "cancelled"
+                        ? "REFUNDED"
+                        : active.status.toUpperCase()}
                   </Text>
                   <Text style={s.heading}>{active.name}</Text>
                   <Text style={s.copy}>{windowLabel(active.start, active.end)} IST</Text>

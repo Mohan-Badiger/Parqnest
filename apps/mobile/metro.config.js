@@ -1,6 +1,11 @@
 const http = require("node:http");
 const { getDefaultConfig } = require("expo/metro-config");
 const config = getDefaultConfig(__dirname);
+const blocked = config.resolver.blockList ?? [];
+config.resolver.blockList = [
+  ...[blocked].flat(),
+  /[/\\](?:local-data|\.git|\.tools|\.env(?:\.[^/\\]*)?)(?:[/\\]|$)/,
+];
 
 // Keep the database API on loopback. Only the explicit Expo Go task forwards pilot routes.
 if (process.env.PARQNEST_EXPO_GO === "1") {
@@ -8,10 +13,12 @@ if (process.env.PARQNEST_EXPO_GO === "1") {
   config.server.enhanceMiddleware = (middleware, server) => {
     const next = enhance ? enhance(middleware, server) : middleware;
     return (req, res, done) => {
-      if (
-        !/^\/v1\/pilot\/(session|search|trips(?:\/[a-f0-9-]+\/(enter|exit|cancel))?)$/.test(req.url)
-      )
+      if (!/^\/v1\/pilot\/(session|search|trips(?:\/[a-f0-9-]+\/(exit|cancel))?)$/.test(req.url))
         return next(req, res, done);
+      if (req.headers.origin || !["GET", "POST", "DELETE"].includes(req.method)) {
+        res.writeHead(403);
+        return res.end();
+      }
       const upstream = http.request(
         {
           hostname: "127.0.0.1",
@@ -21,6 +28,7 @@ if (process.env.PARQNEST_EXPO_GO === "1") {
           headers: {
             "content-type": req.headers["content-type"] ?? "",
             authorization: req.headers.authorization ?? "",
+            "x-parqnest-channel": "expo",
           },
           timeout: 10000,
         },
