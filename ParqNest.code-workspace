@@ -47,7 +47,15 @@
         }
       },
       {
-        "label": "ParqNest • Expo Go on Wi-Fi",
+        "label": "ParqNest • Expo Go on trusted Wi-Fi (HTTP)",
+        "type": "npm",
+        "script": "mobile:wifi",
+        "problemMatcher": [],
+        "isBackground": true,
+        "presentation": { "panel": "dedicated", "reveal": "always" }
+      },
+      {
+        "label": "ParqNest • Expo Go via USB",
         "type": "npm",
         "script": "mobile:go",
         "problemMatcher": [],

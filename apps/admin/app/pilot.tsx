@@ -26,7 +26,7 @@ function Boxes({
   return (
     <label className="codes">
       <input
-        aria-label={length === 6 ? "SMS code" : "Entry PIN"}
+        aria-label={length === 6 ? "Sign-in code" : "Entry PIN"}
         inputMode="numeric"
         autoComplete={length === 6 ? "one-time-code" : "off"}
         value={value}
@@ -61,6 +61,7 @@ const stateLabel = {
   cancelled: "Refunded",
   parked: "Parked",
   completed: "Completed",
+  no_show: "Expired",
 };
 const blank = "";
 function reveal(selector: string) {
@@ -104,7 +105,11 @@ export function Pilot({ staff }: { staff: boolean }) {
       (s.name + " Marathahalli").toLowerCase().includes(query.trim().toLowerCase()),
   );
   const clear = useCallback(() => {
-    sessionStorage.removeItem(key);
+    try {
+      sessionStorage.removeItem(key);
+    } catch {
+      /* Private browsing can disable storage. */
+    }
     setSession(undefined);
     setTrips([]);
     setSelected("");
@@ -122,8 +127,11 @@ export function Pilot({ staff }: { staff: boolean }) {
     setError("");
   }, [key]);
   useEffect(() => {
-    const saved = sessionStorage.getItem(key);
-    if (saved) setSession(JSON.parse(saved));
+    try {
+      sessionStorage.removeItem(key);
+    } catch {
+      /* No persisted session needed. */
+    }
   }, [key]);
   useEffect(() => {
     if (!session) return;
@@ -135,11 +143,15 @@ export function Pilot({ staff }: { staff: boolean }) {
       const before = generation.current;
       try {
         const rows = await client(blank, session).trips();
-        if (!stale && sequence === version && before === generation.current && !locking.current)
+        if (!stale && sequence === version && before === generation.current && !locking.current) {
           setTrips(rows);
+          setError((old) => (old.startsWith("Cannot reach the API") ? "" : old));
+        }
       } catch (err) {
         if (!stale && sequence === version && before === generation.current) {
           if (friendlyError(err).includes("Session expired")) clear();
+          setTrips([]);
+          setPin("");
           setError(friendlyError(err));
         }
       }
@@ -163,6 +175,7 @@ export function Pilot({ staff }: { staff: boolean }) {
     try {
       await action();
     } catch (err) {
+      if (friendlyError(err).includes("Session expired")) clear();
       setError(friendlyError(err));
     } finally {
       locking.current = false;
@@ -186,7 +199,7 @@ export function Pilot({ staff }: { staff: boolean }) {
   function login() {
     return run(async () => {
       const user = await api.login(staff ? "staff" : "driver", index, code);
-      sessionStorage.setItem(key, JSON.stringify(user));
+
       setSession(user);
       setCode("");
       setTrips(await client(blank, user).trips());
@@ -332,22 +345,21 @@ export function Pilot({ staff }: { staff: boolean }) {
                     type="button"
                     aria-pressed={i === index}
                     key={name}
-                    onClick={() => setIndex(i)}
+                    onClick={() => {
+                      setIndex(i);
+                      setCode("");
+                    }}
                   >
                     {name}
                   </button>
                 ))}
               </div>
             )}
-            <p>
-              {staff
-                ? "Use the staff demo to view pilot arrivals."
-                : "Choose a demo driver and enter the six-digit SMS code."}
-            </p>
+            <p>Enter the one-time code from the project terminal. It expires in five minutes.</p>
             <Boxes length={6} value={code} onChange={setCode} />
-            <button className="fill" type="button" onClick={() => setCode("824106")}>
-              Fill demo code <strong>824106</strong>
-            </button>
+            <code className="fill">
+              npm.cmd run code -- {staff ? "staff" : index ? "priya" : "mohan"}
+            </code>
             {message}
             <button className="primary" type="submit" disabled={busy || code.length !== 6}>
               {staff ? "Open gate console" : "Continue"} <span>→</span>
@@ -545,9 +557,11 @@ export function Pilot({ staff }: { staff: boolean }) {
                           </button>
                         ) : (
                           <p>
-                            {active.status === "cancelled"
-                              ? "Demo refund complete"
-                              : "Payment receipt · Demo UPI"}
+                            {active.status === "no_show"
+                              ? "Entry window closed"
+                              : active.status === "cancelled"
+                                ? "Demo refund complete"
+                                : "Payment receipt · Demo UPI"}
                           </p>
                         )}
                       </>

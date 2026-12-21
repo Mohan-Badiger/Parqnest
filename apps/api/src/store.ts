@@ -1,5 +1,5 @@
-import { createHmac, randomBytes, randomUUID } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { createHmac, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
+import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PGlite, type Transaction } from "@electric-sql/pglite";
@@ -37,6 +37,7 @@ type Row = {
   end: Date;
   total: number;
   fee: number;
+  digest: Uint8Array;
   failures: number;
   can_enter: boolean;
   consumed: boolean;
@@ -48,7 +49,7 @@ and not exists(select 1 from pn.allocation a where a.bay_id=b.id and a.state in 
 and not exists(select 1 from pn.stay st where st.bay_id=b.id and st.left_at is null)`;
 const selectTrip = `select b.id,b.driver,b.state as status,b.site_id as site,s.title as name,y.label as bay,
 lower(b.original_period) as start,upper(b.original_period) as end,q.total::int as total,q.fee::int as fee,
-g.failures, g.valid_span @> clock_timestamp() and g.revoked_at is null as can_enter,g.consumed_at is not null as consumed
+g.digest,g.failures, g.valid_span @> clock_timestamp() and g.revoked_at is null as can_enter,g.consumed_at is not null as consumed
 from pn.booking b join pn.site s on b.site_id=s.id join pn.bay y on y.id=b.bay_id
 join pn.quote q on q.booking_id=b.id join pn.gate_pass g on g.booking_id=b.id`;
 
@@ -95,14 +96,23 @@ async function seed(tx: Transaction) {
 export async function database(path?: string) {
   let key = randomBytes(32);
   if (path) {
-    await mkdir(path, { recursive: true });
+    await mkdir(path, { recursive: true, mode: 0o700 });
     const file = join(path, "pass.key");
     try {
-      await writeFile(file, key, { flag: "wx", mode: 0o600 });
-    } catch (err) {
-      if ((err as NodeJS.ErrnoException).code !== "EEXIST") throw err;
       key = Buffer.from(await readFile(file));
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
+      const existing = await stat(join(path, "pg")).catch((e) => {
+        if (e.code !== "ENOENT") throw e;
+        return undefined;
+      });
+      if (existing)
+        throw Error(
+          "Existing pilot database has no pass.key. Restore its matching key before starting.",
+        );
+      await writeFile(file, key, { flag: "wx", mode: 0o600 });
     }
+    if (key.length !== 32) throw Error("Invalid pilot key. Restore the original 32-byte key.");
   }
   const db = new PGlite(path ? join(path, "pg") : "memory://", {
     extensions: { btree_gist, postgis },
@@ -131,6 +141,23 @@ export async function database(path?: string) {
         "0",
       );
     }
+    function matches(row: Row, code: string) {
+      const expected = createHmac("sha256", key)
+        .update(row.id + code)
+        .digest();
+      return row.digest.length === expected.length && timingSafeEqual(row.digest, expected);
+    }
+    const witness = (await db.query<Row>(selectTrip + " order by b.created_at desc limit 1"))
+      .rows[0];
+    if (witness && !matches(witness, pin(witness.id)))
+      throw Error("Pilot key and stored passes do not match. Restore the matching backup.");
+    async function expire(tx: Transaction) {
+      await tx.query(`with missed as (
+        update pn.booking set state='no_show',version=version+1 where state='confirmed' and upper(original_period)<=now() returning id
+      ), revoked as (
+        update pn.gate_pass set revoked_at=now() where booking_id in(select id from missed)
+      ) update pn.allocation set state='expired' where state='committed' and booking_id in(select id from missed)`);
+    }
     function expose(row: Row, staff: boolean) {
       const who = drivers[people.findIndex((p) => p.id === row.driver)];
       return {
@@ -141,14 +168,19 @@ export async function database(path?: string) {
         status: row.status,
         start: row.start,
         end: row.end,
-        total: row.total,
-        fee: row.fee,
+        total: staff ? undefined : row.total,
+        fee: staff ? undefined : row.fee,
         car: who?.car,
         plate: who?.plate,
         blocked: row.failures >= 3,
         ready: row.can_enter && row.status === "confirmed" && row.failures < 3,
         pin:
-          !staff && row.status === "confirmed" && row.failures < 3 && !row.consumed && row.can_enter
+          !staff &&
+          row.status === "confirmed" &&
+          row.failures < 3 &&
+          !row.consumed &&
+          row.can_enter &&
+          matches(row, pin(row.id))
             ? pin(row.id)
             : undefined,
       };
@@ -183,6 +215,7 @@ export async function database(path?: string) {
         return { ...slot, id: randomUUID(), spaces };
       },
       async trips(index: number, staff: boolean) {
+        await db.transaction(expire);
         const result = await db.query<Row>(
           selectTrip +
             (staff ? " where b.state in ('confirmed','parked')" : " where b.driver=$1") +
@@ -196,6 +229,7 @@ export async function database(path?: string) {
         if (!person) throw new Problem(403, "Driver required");
         return db.transaction(async (tx) => {
           await tx.query("select id from pn.account where id=$1 for update", [person.id]);
+          await expire(tx);
           const existing = (await tx.query<Row>(selectTrip + " where b.id=$1", [input.id])).rows[0];
           if (existing) {
             if (
@@ -209,6 +243,8 @@ export async function database(path?: string) {
             return expose(existing, false);
           }
           checkSlot(input);
+          if (input.id !== input.id.toLowerCase())
+            throw new Problem(400, "Use the original booking reference.");
           const params = [input.start, input.minutes];
           if (
             (
@@ -277,7 +313,7 @@ export async function database(path?: string) {
             if (booking.status !== "confirmed" || !booking.can_enter || booking.consumed)
               throw new Problem(409, "Pass unavailable or outside the entry window.");
             if (booking.failures >= 3) throw new Problem(423, "Entry locked. Contact support.");
-            if (pin(id) !== code) {
+            if (!code || !matches(booking, code)) {
               await tx.query("update pn.gate_pass set failures=failures+1 where booking_id=$1", [
                 id,
               ]);
@@ -310,6 +346,8 @@ export async function database(path?: string) {
             if (booking.status !== (action === "cancel" ? "confirmed" : "parked"))
               throw new Problem(409, "This trip has already changed. Refresh your trips.");
             if (action === "cancel") {
+              if (booking.end.getTime() <= Date.now())
+                throw new Problem(409, "This trip has expired. Refresh your trips.");
               await tx.query("update pn.gate_pass set revoked_at=now() where booking_id=$1", [id]);
               await tx.query(
                 "insert into pn.refund(payment_id,amount,request_key,state,reason) select p.id,p.amount,$2,'succeeded','Demo cancellation' from pn.payment p join pn.quote q on p.quote_id=q.id where q.booking_id=$1",

@@ -6,12 +6,15 @@
     "node": ">=26.0.0 <27"
   },
   "packageManager": "npm@11.14.1",
+  "overrides": { "@expo/fingerprint": { "minimatch": "11.0.20" } },
   "workspaces": [
     "apps/*",
     "packages/shared"
   ],
   "scripts": {
+    "code": "tsx scripts/code.ts",
     "dev": "node scripts/dev.mjs",
+    "mobile:wifi": "node scripts/expo-go.mjs --wifi",
     "mobile:go": "node scripts/expo-go.mjs",
     "mobile": "npm start -w @parqnest/mobile",
     "admin": "npm run dev -w @parqnest/admin",
