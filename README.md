@@ -7,6 +7,8 @@ Project planning and requirements · Version 1.0 · Draft for review
 
 ## Development
 
+Run `npm.cmd run dev` in Antigravity to launch the [driver app](http://127.0.0.1:3000/) and [staff gate](http://127.0.0.1:3000/gate). Both use local test accounts and simulated payments. See the setup guide for the Android app.
+
 [Antigravity workspace](ParqNest.code-workspace) · [Setup and commands](DEVELOPMENT.md) · [Driver prototype](docs/02-application-design/ui-ux/driver-prototype/ParqNest.html) · [Risk review](docs/02-application-design/Product-risks.md)
 
 Planning and original brief links below are local-only. The private repository contains the development workspace and current application design.
