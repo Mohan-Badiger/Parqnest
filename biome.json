@@ -22,5 +22,22 @@
     "rules": {
       "preset": "recommended"
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["apps/mobile/**/*.tsx"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noReactNativeRawText": {
+              "level": "error",
+              "options": {
+                "skip": ["T", "Heading"]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }
