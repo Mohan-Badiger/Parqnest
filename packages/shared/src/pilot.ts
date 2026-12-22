@@ -1,5 +1,6 @@
+import { cloudApi } from "./cloud";
 export type Role = "driver" | "staff";
-export type Session = { index: number; role: Role; token: string };
+export type Session = { cloud?: boolean; index: number; role: Role; token: string };
 export type Space = {
   id: string;
   name: string;
@@ -11,6 +12,7 @@ export type Space = {
 };
 export type Search = { id: string; start: string; minutes: number; spaces: Space[] };
 export type Trip = {
+  created?: string;
   id: string;
   name: string;
   site: string;
@@ -98,7 +100,7 @@ export function client(base: string, session?: Session) {
       clearTimeout(timeout);
     }
   }
-  return {
+  const local = {
     login: (role: Role, index: number, code: string) =>
       request<Session>("/session", { role, index, code }),
     logout: () => request<void>("/session", undefined, "DELETE"),
@@ -107,7 +109,7 @@ export function client(base: string, session?: Session) {
         minutes,
         start: new Date(Date.now() + delay * 60000).toISOString(),
       }),
-    reserve: (s: Search, space: Space) =>
+    reserve: (s: Search, space: Space, _plate?: string) =>
       request<Trip>("/trips", {
         site: space.id,
         id: s.id,
@@ -119,4 +121,5 @@ export function client(base: string, session?: Session) {
     act: (id: string, action: "enter" | "cancel" | "exit", pin?: string) =>
       request<{ status: string }>("/trips/" + id + "/" + action, pin ? { pin } : {}),
   };
+  return session?.cloud ? { ...cloudApi(session), login: local.login } : local;
 }
