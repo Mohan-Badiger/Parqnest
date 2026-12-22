@@ -23,7 +23,7 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "biome check apps packages/shared scripts",
     "format": "biome check --write apps packages/shared scripts",
-    "test": "tsx --test apps/api/test/*.test.ts packages/shared/test/*.test.ts",
+    "test": "tsx --test apps/api/test/*.test.ts apps/mobile/test/*.test.ts packages/shared/test/*.test.ts",
     "db:check": "node scripts/check-database.mjs",
     "db:up": "docker compose -f infrastructure/compose.yaml up -d --wait",
     "db:down": "docker compose -f infrastructure/compose.yaml down",

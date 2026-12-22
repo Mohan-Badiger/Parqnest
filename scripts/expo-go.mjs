@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
 import { networkInterfaces } from "node:os";
 import { fileURLToPath } from "node:url";
+import { connectAndroid } from "./android-usb.mjs";
 import { needsStart } from "./dev.mjs";
 
 const candidates = Object.entries(networkInterfaces()).flatMap(([name, list]) =>
@@ -58,12 +59,13 @@ async function start() {
     console.warn(
       "Private Wi-Fi test only. Metro and demo data use unencrypted HTTP. Stop after use.",
     );
-  else console.log("For Android over USB run adb reverse tcp:8081 tcp:8081");
+  const disconnect = wifi ? undefined : connectAndroid(port);
   console.log(`Expo Go   exp://${host}:${port}`);
   let stopping = false;
   function stop(code = 0) {
     if (stopping) return;
     stopping = true;
+    disconnect?.();
     process.exitCode = code;
     for (const child of [metro, api]) if (child && child.exitCode === null) child.kill("SIGTERM");
   }
