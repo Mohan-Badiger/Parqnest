@@ -7,7 +7,8 @@ export function proxy(req: NextRequest) {
     "script-src 'self' 'nonce-" + nonce + "' 'strict-dynamic'" + (dev ? " 'unsafe-eval'" : ""),
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
-    "connect-src 'self'" + (dev ? " ws://localhost:3000 ws://127.0.0.1:3000" : ""),
+    "connect-src 'self' https://mopmtyngpfdcwuvhpxyc.supabase.co" +
+      (dev ? " ws://localhost:3000 ws://127.0.0.1:3000" : ""),
     "object-src 'none'",
     "frame-ancestors 'none'",
     "base-uri 'none'",
